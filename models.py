@@ -33,20 +33,16 @@ class DimensionSummaryInput(BaseModel):
 class DimensionSummaryOutput(BaseModel):
     summary: str = Field(
         min_length=1,
-        description="One natural customer-preference paragraph covering the supplied dimensions in order"
+        description="One natural customer-preference paragraph summarizing the supplied dimensions"
     )
 
 
 class DimensionSummarySentence(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    input_indices: List[int] = Field(
-        min_length=1,
-        description="Input positions whose dimension and optional values are covered by this sentence",
-    )
     description: str = Field(
         min_length=1,
-        description="One natural customer-preference sentence that synthesizes all listed input positions",
+        description="One natural customer-preference sentence",
     )
 
 
@@ -55,7 +51,7 @@ class DimensionDescriptionsOutput(BaseModel):
 
     sentences: List[DimensionSummarySentence] = Field(
         min_length=1, max_length=128,
-        description="Sentences that together cover every input dimension",
+        description="Natural customer-preference sentences",
     )
 
 

@@ -1,0 +1,3 @@
+dist/
+binary-build/*.tar.gz
+*.o

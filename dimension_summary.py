@@ -1,10 +1,10 @@
-"""Validate structured dimension coverage and return a single paragraph."""
+"""Summarize dimensions from structured LLM output."""
 
 from functools import lru_cache
 import json
 from pathlib import Path
-import re
 
+from alfred import TaskResult
 from models import DimensionDescriptionsOutput, DimensionSummaryOutput
 
 
@@ -19,11 +19,10 @@ def _load_reference():
 def _enrich_payload(data):
     reference = _load_reference()
     dimensions = []
-    for index, item in enumerate(data["dimensions"]):
+    for item in data["dimensions"]:
         name, values = item["key"], item.get("value")
         entry = reference.get(name)
         enriched = {
-            "input_index": index,
             "dimension_name": name,
             "selected_values": values,
         }
@@ -44,51 +43,13 @@ def _normalize_text(text):
     return " ".join(text.split())
 
 
-def _is_single_sentence(text):
-    body = text.rstrip(".!?")
-    return re.search(r"[.!?]\s+[A-Z]", body) is None
-
-
 async def summarize_dimensions(task, data):
     payload = _enrich_payload(data)
-    expected_indices = list(range(len(data["dimensions"])))
-    max_sentences = len(expected_indices)
-    # One call for the full list, with one bounded whole-request retry for invalid structured output.
-    for attempt in range(2):
-        result = await task.do(payload)
-        try:
-            raw = result.model_dump() if hasattr(result, "model_dump") else result
-            parsed = DimensionDescriptionsOutput.model_validate(raw)
-            if len(parsed.sentences) > max_sentences:
-                raise ValueError(f"Use at most {max_sentences} sentences for this request")
-            indices = [index for sentence in parsed.sentences for index in sentence.input_indices]
-            if len(indices) != len(expected_indices) or set(indices) != set(expected_indices):
-                raise ValueError(
-                    f"Expected every input_index in {expected_indices} exactly once, received {indices}"
-                )
-            sentences = []
-            errors = []
-            for sentence_number, item in enumerate(parsed.sentences, start=1):
-                description = _normalize_text(item.description)
-                if not description:
-                    errors.append(f"sentence {sentence_number} is empty")
-                elif not _is_single_sentence(description):
-                    errors.append(f"sentence {sentence_number} contains multiple sentences")
-                sentences.append(description)
-            if errors:
-                raise ValueError("; ".join(errors))
-        except (ValueError, TypeError) as exc:
-            if attempt:
-                raise ValueError(f"Failed to generate complete dimension descriptions: {exc}")
-            payload = {
-                **payload,
-                "coverage_correction": (
-                    f"The previous output was invalid: {exc}. Return every input_index from 0 to "
-                    f"{len(expected_indices) - 1} exactly once across 1 to {max_sentences} sentences. Each sentence must "
-                    "list the input_indices it covers. Preserve every broader dimension concept and use "
-                    "the most meaningful selected values; a value-only explanation is invalid."
-                ),
-            }
-            continue
-        sentences = [text if text.endswith((".", "!", "?")) else text + "." for text in sentences]
-        return DimensionSummaryOutput(summary=" ".join(sentences))
+    result = await task.do(payload)
+    if isinstance(result, TaskResult):
+        result = result.value
+    raw = result.model_dump() if hasattr(result, "model_dump") else result
+    parsed = DimensionDescriptionsOutput.model_validate(raw)
+    sentences = [_normalize_text(item.description) for item in parsed.sentences]
+    sentences = [text if text.endswith((".", "!", "?")) else text + "." for text in sentences]
+    return DimensionSummaryOutput(summary=" ".join(sentences))

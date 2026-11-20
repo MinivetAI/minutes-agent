@@ -1,0 +1,7 @@
+dist
+dist-linux-x86_64
+binary-build/minutes-agent-c.dist
+*.o
+*.tar.gz
+*.zip
+tools_generate_tasks.py

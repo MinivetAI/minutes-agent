@@ -7,7 +7,7 @@ from typing import Dict
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 
-from alfred import LLMServer, Task
+from alfred import LLMServer, Task, TaskResult
 
 from tasks import get_enabled_tasks, get_task_names
 
@@ -150,13 +150,18 @@ def create_app(enabled_tasks: Dict, provider: str, vllm_url: str, model: str, ma
                 1400 if task_name == "fetch_product_knowledge" else 256 if task_name == "product_semantic_paragraph" else 1024,
             )
             server = build_server(provider, vllm_url, model, max_concurrent, max_tokens)
+            request_extra = dict(config.get("request_extra") or {})
+            if provider == "qwen":
+                chat_template_kwargs = dict(request_extra.get("chat_template_kwargs") or {})
+                chat_template_kwargs["enable_thinking"] = False
+                request_extra["chat_template_kwargs"] = chat_template_kwargs
 
             task = Task(
                 instruction=config["instruction"].strip(),
                 guide=guide_model,
                 server=server,
                 max_tokens=max_tokens,
-                extra=config.get("request_extra"),
+                extra=request_extra or None,
             )
         tasks[task_name] = task
 
@@ -169,6 +174,8 @@ def create_app(enabled_tasks: Dict, provider: str, vllm_url: str, model: str, ma
                         result = await config["execute"](tasks[task_name], input_dict)
                     else:
                         result = await tasks[task_name].do(input_dict)
+                    if isinstance(result, TaskResult):
+                        result = result.value
                     if result is None:
                         raise HTTPException(status_code=500, detail=f"Failed to process {task_name}")
                     if config.get("drop_fields"):

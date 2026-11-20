@@ -1,0 +1,18 @@
+[Unit]
+Description=Minutes Agent C Runtime
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/minutes-agent-c
+EnvironmentFile=-/etc/minutes-agent-c/minutes-agent-c.env
+ExecStart=/opt/minutes-agent-c/minutes-agent-c
+Restart=always
+RestartSec=5
+User=minutes-agent
+Group=minutes-agent
+
+[Install]
+WantedBy=multi-user.target
+

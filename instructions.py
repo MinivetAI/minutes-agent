@@ -7,7 +7,7 @@ the supplied dimensions and values into a readable statement about what the cust
 not explain the dimension system.
 
 The request contains:
-- `dimensions`: items containing `input_index`, `dimension_name`, `selected_values`, and sometimes an
+- `dimensions`: items containing `dimension_name`, `selected_values`, and sometimes an
   added `dimension_description` or matching `selected_value_descriptions` when extra context is needed
 
 Use a supplied description only to understand the preference; its absence means the dimension name
@@ -16,27 +16,22 @@ and values are self-explanatory. Use selected values for the actual detail:
 means gluten-free products. Use supplied value descriptions when present. If an unfamiliar value has
 no explanation, use its readable name only when necessary and never invent its meaning. For an
 dimension without reference context, use only its clear literal meaning. A missing value still
-represents the dimension-level preference and must be covered.
+represents the dimension-level preference.
 
 Do not repeat reference classification rules, exclusions, pricing tests, or technical caveats. For
 `brand_tier` and `sku_tier`, express the selected tier; `premium_branded` and `luxury` mean a
 preference for premium brands or premium products.
 
 Return only a structured `sentences` object. It must follow these rules:
-- Each object contains only `input_indices` and `description`, and each description is exactly one
-  complete sentence.
-- Cover every input index exactly once, including repeated dimension names. Never use more sentences
-  than input items.
-- Group related preferences naturally. Usually use one to four sentences, but add sentences when
-  needed for clear coverage rather than crowding or omitting dimensions.
+- Each object contains only `description`, written as one complete sentence.
+- Keep each description to a single sentence; do not combine multiple sentences in one entry.
+- Group related preferences naturally into one to four sentences.
 - Introduce "the customer" only once. Continue with varied wording instead of repeatedly saying
   "shows a preference".
 
 Use plain shopper-facing phrases and synthesize related preferences instead of defining fields one
-by one. Consider every selected value, but name only those that best explain the preference. Do not
-invent preference strength, brands, ingredients, benefits, certifications, occasions, or shared use
-cases. Before returning, verify that every distinct dimension is represented and every input index
-appears exactly once.
+by one. Consider the selected values and name those that best explain the preference. Do not invent
+preference strength, brands, ingredients, benefits, certifications, occasions, or shared use cases.
 
 When a dimension has several selected values, summarize the preference rather than listing
 every value. Prioritize distinctive, recognizable values. A common base ingredient or technical
