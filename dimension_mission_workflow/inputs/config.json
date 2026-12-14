@@ -1,0 +1,57 @@
+{
+  "qwen": {
+    "endpoint": "",
+    "model": "qwen3.6-35b",
+    "temperature": 0,
+    "max_output_tokens": 8192,
+    "use_response_format": true,
+    "max_concurrent": 6,
+    "max_attempts": 3,
+    "timeout_seconds": 300,
+    "api_key_env": "",
+    "headers": {},
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "max_input_chars": 160000
+  },
+  "catalog": {
+    "path": "catalog.csv",
+    "sample_seed": 17,
+    "sample_products_per_super_category": 1000,
+    "sample_products_per_cut": 200,
+    "max_title_chars": 120,
+    "product_fields": [
+      "type",
+      "ideal_for",
+      "key_spec",
+      "material",
+      "outer_material",
+      "pattern",
+      "occasion",
+      "sleeve",
+      "variant",
+      "source_type",
+      "minimum_age",
+      "maximum_age",
+      "genre"
+    ],
+    "max_field_chars": 60,
+    "mission_cuts_file": "mission_cuts.json",
+    "min_vertical_products": 20,
+    "excluded_paths": ["PaanCorner"]
+  },
+  "cut_dimension_applicability": {
+    "batch_size": 10,
+    "min_cut_products": 20
+  },
+  "mission_generation": {
+    "max_values_per_dimension": 25,
+    "max_dimensions_for_pairs": 18,
+    "max_candidates_per_dimension_pair": 2,
+    "max_pair_candidates_per_cut": 120,
+    "batch_size": 16
+  }
+}

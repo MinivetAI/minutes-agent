@@ -32,3 +32,8 @@ comparison_openai/
 comparison_openai_evidence/
 comparison_openai_54mini/
 comparison_openai_54mini_evidence/
+
+# Large local catalog used by the dimension and mission workflow
+dimension_mission_workflow/inputs/catalog.csv
+dimension_mission_workflow/outputs/cache/
+dimension_mission_workflow/outputs/catalog_prep/

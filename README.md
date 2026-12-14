@@ -107,6 +107,14 @@ python scripts/fetch_sample_products.py --limit 10
 
 This reads representative products from `/home/aditya/Minivet/minutes/data/minutes_catalog.tsv` and writes JSON outputs under `sample_outputs/`.
 
+## Offline dimension and mission creation
+
+The [dimension and mission workflow](dimension_mission_workflow/README.md)
+is an initial step: it uses the product catalog and LLM judges (Qwen) to
+produce a first cut of dimensions per supercategory and of missions built
+from them. Its outputs are drafts for review, product mapping and scoring
+downstream.
+
 ## Notes
 
 - The intent model and product understanding notes live in `docs/flipkart-minutes-understanding.md`.
